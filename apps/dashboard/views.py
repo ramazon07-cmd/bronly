@@ -6,6 +6,7 @@ from datetime import datetime
 
 from apps.reservations.models import Reservation
 from apps.restaurants.models import Restaurant, Table
+from apps.users.decorators import require_admin, require_customer
 
 
 # ============================================================================
@@ -79,14 +80,10 @@ def owner_dashboard(request):
 
 
 @login_required(login_url='auth:login')
+@require_admin
 @require_http_methods(["GET"])
 def admin_dashboard(request):
     """Admin dashboard showing system statistics."""
-    # Check if user is admin
-    admin_profile = getattr(request.user, 'admin_profile', None)
-    if not admin_profile:
-        return HttpResponseForbidden('You do not have permission to access this page.')
-
     # Get system statistics
     total_users = request.user.__class__.objects.count()
     total_restaurants = Restaurant.objects.count()
@@ -160,14 +157,12 @@ def owner_settings(request):
 
 
 @login_required(login_url='auth:login')
+@require_customer
 @require_http_methods(["GET"])
 def customer_settings(request):
     """Customer settings."""
-    # Get customer profile
-    customer_profile = getattr(request.user, 'customer_profile', None)
-    if not customer_profile:
-        return HttpResponseForbidden('You do not have permission to access this page.')
-    
+    customer_profile = request.user.customer_profile
+
     context = {'customer_profile': customer_profile}
     return render(request, 'dashboards/customer_settings.html', context)
 
@@ -181,50 +176,38 @@ def owner_subscription(request):
 
 
 @login_required(login_url='auth:login')
+@require_admin
 @require_http_methods(["GET"])
 def admin_users(request):
     """Manage all users."""
-    admin_profile = getattr(request.user, 'admin_profile', None)
-    if not admin_profile:
-        return HttpResponseForbidden('You do not have permission to access this page.')
-
     context = {}
     return render(request, 'dashboards/admin_users.html', context)
 
 
 @login_required(login_url='auth:login')
+@require_admin
 @require_http_methods(["GET"])
 def admin_restaurants(request):
     """Manage all restaurants."""
-    admin_profile = getattr(request.user, 'admin_profile', None)
-    if not admin_profile:
-        return HttpResponseForbidden('You do not have permission to access this page.')
-
     restaurants = Restaurant.objects.all().order_by('-created_at')
     context = {'restaurants': restaurants}
     return render(request, 'dashboards/admin_restaurants.html', context)
 
 
 @login_required(login_url='auth:login')
+@require_admin
 @require_http_methods(["GET"])
 def admin_orders(request):
     """View all orders."""
-    admin_profile = getattr(request.user, 'admin_profile', None)
-    if not admin_profile:
-        return HttpResponseForbidden('You do not have permission to access this page.')
-
     context = {}
     return render(request, 'dashboards/admin_orders.html', context)
 
 
 @login_required(login_url='auth:login')
+@require_admin
 @require_http_methods(["GET"])
 def admin_analytics(request):
     """View system-wide analytics."""
-    admin_profile = getattr(request.user, 'admin_profile', None)
-    if not admin_profile:
-        return HttpResponseForbidden('You do not have permission to access this page.')
-
     context = {}
     return render(request, 'dashboards/admin_analytics.html', context)
 
