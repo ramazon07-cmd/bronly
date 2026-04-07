@@ -192,6 +192,13 @@
                 }
             });
         });
+
+        window.csrfFetch = function(url, options = {}) {
+            options.headers = options.headers || {};
+            options.headers['X-CSRFToken'] = window.CSRF_TOKEN;
+            options.headers['Content-Type'] = options.headers['Content-Type'] || 'application/json';
+            return fetch(url, options);
+        };
     </script>
     
     <!-- Availability Indicator Styles -->

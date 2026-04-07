@@ -606,51 +606,59 @@
 </main>
 
 <script>
-    // Add real-time availability checking to the reservation form
     document.addEventListener('DOMContentLoaded', function() {
         const form = document.getElementById('reservationForm');
         if (form) {
-            // Add AJAX submission to the form
-            form.classList.add('ajax-form');
-            
-            // Add event listener for form submission
             form.addEventListener('submit', function(e) {
                 e.preventDefault();
-                
-                // Get form data
+
                 const formData = new FormData(form);
-                const tableId = formData.get('table_id');
-                const date = formData.get('reservation_date');
-                const time = formData.get('reservation_time');
-                const guestCount = formData.get('guest_count');
-                const specialRequests = formData.get('special_requests');
-                
-                // Create reservation via AJAX
-                window.DjangoIntegration.createReservation(
-                    tableId, 
-                    date, 
-                    time, 
-                    guestCount, 
-                    specialRequests,
-                    {{ restaurant.id }}
-                )
+                const data = {
+                    table_id: formData.get('table_id'),
+                    date: formData.get('reservation_date'),
+                    time: formData.get('reservation_time'),
+                    guest_count: formData.get('guest_count'),
+                    special_requests: formData.get('special_requests') || '',
+                    restaurant_id: {{ restaurant.id }}
+                };
+
+                const submitBtn = document.getElementById('bookButton');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Booking...';
+                }
+
+                window.csrfFetch('/reservations/api/create/', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
                 .then(response => {
                     if (response.success) {
-                        // Redirect to deposit page
                         window.location.href = response.redirect_url;
                     } else {
-                        // Show errors
                         if (response.errors) {
-                            console.log('Reservation errors:', response.errors);
-                            alert('There were errors with your reservation: ' + JSON.stringify(response.errors));
+                            let errorMsg = '';
+                            for (const [field, messages] of Object.entries(response.errors)) {
+                                errorMsg += messages.join(', ') + '\n';
+                            }
+                            alert(errorMsg.trim());
                         } else {
-                            alert('Error creating reservation: ' + response.error);
+                            alert('Error: ' + (response.error || 'Unknown error'));
+                        }
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = '<i class="fas fa-calendar-check"></i> Book Reservation';
                         }
                     }
                 })
                 .catch(error => {
                     console.error('Reservation error:', error);
-                    alert('Error creating reservation: ' + error.message);
+                    alert('Error creating reservation. Please try again.');
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i class="fas fa-calendar-check"></i> Book Reservation';
+                    }
                 });
             });
         }

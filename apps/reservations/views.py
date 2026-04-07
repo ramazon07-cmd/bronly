@@ -3,7 +3,6 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden, JsonResponse
 from django.core.paginator import Paginator
 from django.views.decorators.http import require_http_methods
-from django.views.decorators.csrf import csrf_exempt
 from django.db.models import Prefetch
 from django.db import transaction
 from datetime import datetime
@@ -185,7 +184,6 @@ def reservation_deposit(request, reservation_id):
     return render(request, 'reservations/deposit.html', context)
 
 
-@csrf_exempt
 @login_required(login_url='auth:login')
 @require_http_methods(["POST"])
 def check_availability_ajax(request):
@@ -227,7 +225,6 @@ def check_availability_ajax(request):
         }, status=500)
 
 
-@csrf_exempt
 @login_required(login_url='auth:login')
 @require_http_methods(["POST"])
 def create_reservation_ajax(request):
