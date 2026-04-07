@@ -90,9 +90,9 @@ def cancel_reservation(request, reservation_id):
 
     # Redirect based on user role
     if is_customer:
-        return redirect('reservations:customer_list')
+        return redirect('reservations:list')
     else:
-        return redirect('reservations:restaurant_list', restaurant_id=reservation.table.restaurant.id)
+        return redirect('reservations:restaurant', restaurant_id=reservation.table.restaurant.id)
 
 
 # ============================================================================
@@ -154,7 +154,7 @@ def confirm_reservation(request, reservation_id):
     reservation.save()
 
     return redirect(
-        'reservations:restaurant_list',
+        'reservations:restaurant',
         restaurant_id=reservation.table.restaurant.id
     )
 

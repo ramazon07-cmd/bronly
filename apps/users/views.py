@@ -46,7 +46,7 @@ def signup_admin(request):
                 phone=phone,
             )
             Admin.objects.create(user=user, title=title)
-            return redirect('login_user')
+            return redirect('auth:login')
 
         context = {'errors': errors}
         return render(request, 'auth/signup_admin.html', context)
@@ -87,7 +87,7 @@ def signup_restaurant_owner(request):
                 phone=phone,
             )
             RestaurantOwner.objects.create(user=user, business_license=business_license)
-            return redirect('login_user')
+            return redirect('auth:login')
 
         context = {'errors': errors}
         return render(request, 'auth/signup_restaurant_owner.html', context)
@@ -128,7 +128,7 @@ def signup_customer(request):
                 phone=phone,
             )
             Customer.objects.create(user=user, dietary_preferences=dietary_preferences)
-            return redirect('login_user')
+            return redirect('auth:login')
 
         context = {'errors': errors}
         return render(request, 'auth/signup_customer.html', context)
@@ -150,7 +150,7 @@ def login_user(request):
             if hasattr(user, 'admin_profile'):
                 return redirect('restaurant_list')  # Redirect to appropriate admin page
             elif hasattr(user, 'restaurant_owner_profile'):
-                return redirect('owner_restaurant_list')
+                return redirect('dashboard:owner_restaurants')
             elif hasattr(user, 'customer_profile'):
                 return redirect('restaurant_list')  # Redirect to customer dashboard
             else:
