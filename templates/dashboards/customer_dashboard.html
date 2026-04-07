@@ -325,7 +325,7 @@
                         </svg>
                         <span>Restaurants</span>
                     </a>
-                    <a href="{% url 'reservations:customer_list' %}" class="sidebar-link">
+                    <a href="{% url 'reservations:list' %}" class="sidebar-link">
                         <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
                             <line x1="16" y1="2" x2="16" y2="6"/>
@@ -407,7 +407,7 @@
         <div class="recent-reservations">
             <div class="section-header">
                 <h2 class="section-title">Recent Reservations</h2>
-                <a href="{% url 'reservations:customer_list' %}" class="btn btn-outline">View All</a>
+                <a href="{% url 'reservations:list' %}" class="btn btn-outline">View All</a>
             </div>
             
             {% if recent_reservations %}
